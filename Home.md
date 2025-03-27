@@ -19,8 +19,7 @@ CDNの場合。
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@<version>/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@<version>/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@<version>/build/three.module.js"
       }
     }
   </script>
@@ -42,6 +41,32 @@ console.log("Hello three.js");
 ```
 
 ローカルサーバを起動して、表示を確認する。
+
+## アドオンの追加
+
+インポートマップにアドオンを記載する。
+
+```hrml
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.174.0/examples/jsm/"
+  }
+}
+</script>
+```
+
+アドオンをインポートする。
+
+```javascript
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+...
+
+const controls = new OrbitControls( camera, renderer.domElement );
+```
 
 ## 最初のシーン
 
