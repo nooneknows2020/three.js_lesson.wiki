@@ -143,3 +143,52 @@ const line = new THREE.Line(geometry, material);
 scene.add(line);
 renderer.render(scene, camera);
 ```
+
+## 3Dモデルの読み込み
+
+- 3Dモデルを用意する
+  - [The Base Mesh](https://www.thebasemesh.com/)など
+- GLTFLoaderプラグインを追加する
+- ライトを設定する
+- モデルの大きさやカメラの位置に気を付ける
+
+```javascript
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// シーン
+const scene = new THREE.Scene();
+// カメラ
+const camera = new THREE.PerspectiveCamera( 75, window.innerWidth / window.innerHeight, 0.1, 1000 );
+camera.position.set(0, 0, 5);
+// レンダラ
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize( window.innerWidth, window.innerHeight );
+document.body.appendChild( renderer.domElement );
+
+// ライト
+const light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(5, 5, 5);
+scene.add(light);
+
+// 3Dモデルの読み込み
+let model;
+const loader = new GLTFLoader();
+loader.load('./teapot/teapot.glb', function(gltf){
+  model = gltf.scene;
+  model.scale.set(10, 10, 10);
+  scene.add(model);
+}, undefined, function(error){
+  console.error(error);
+});
+
+// レンダリングループ
+function animate() {
+  if(model){
+    model.rotation.x += 0.01;
+    model.rotation.y += 0.01;
+  }
+    renderer.render( scene, camera );
+}
+renderer.setAnimationLoop( animate );
+```
