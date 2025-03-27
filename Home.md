@@ -81,6 +81,34 @@ renderer.setAnimationLoop( animate );
 
 ## 線の描画
 
-```javascript
-```
+2本の青い線で構成された上向きの矢印を描画する。
 
+```javascript
+import * as THREE from 'three';
+
+// シーン
+const scene = new THREE.Scene();
+// カメラ
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 1, 500);
+camera.position.set(0, 0, 100);
+camera.lookAt(0, 0, 0);
+
+// レンダラ
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// ジオメトリ
+const points = [];
+points.push(new THREE.Vector3(-10, 0, 0));
+points.push(new THREE.Vector3(0, 10, 0));
+points.push(new THREE.Vector3(10, 0, 0));
+const geometry = new THREE.BufferGeometry().setFromPoints(points);
+// マテリアル
+// create a blue LineBasicMaterial
+const material = new THREE.LineBasicMaterial({ color: 0x0000ff });
+// 線
+const line = new THREE.Line(geometry, material);
+scene.add(line);
+renderer.render(scene, camera);
+```
