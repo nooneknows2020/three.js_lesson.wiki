@@ -7,7 +7,6 @@ CDNの場合。
 - index.html
 - main.js
 
-
 ```html
 <!DOCTYPE html>
 <html lang="ja">
@@ -47,6 +46,13 @@ console.log("Hello three.js");
 ## 最初のシーン
 
 回転する立方体を描画する。
+
+- シーン、カメラ、レンダラの設定
+  - HTML要素にレンダラを追加する
+- ジオメトリ、マテリアル、メッシュの設定
+  - シーンにメッシュを追加する
+- レンダリングループ（アニメーション）の設定
+  - レンダラにシーンとカメラを追加する
 
 ```javascript
 import * as THREE from 'three';
