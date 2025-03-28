@@ -133,6 +133,142 @@ function main() {
 main();
 ```
 
+## ライトを追加する
+
+DirectionalLightライトを追加する。
+
+MeshBasicMaterialは、ライトの影響を受けないので、ライトの影響を受けるMeshPhongMaterialに変更する。
+
+```javascript
+import * as THREE from 'three';
+
+function main() {
+  // キャンバス
+  const canvas = document.getElementById( 'c' );
+  // レンダラ
+  const renderer = new THREE.WebGLRenderer( { antialias: true, canvas } );
+
+  // カメラ
+  const fov = 75;
+  const aspect = 2; // the canvas default(300px * 150px)
+  const near = 0.1;
+  const far = 5;
+  const camera = new THREE.PerspectiveCamera( fov, aspect, near, far );
+  camera.position.z = 2;
+
+  // シーン
+  const scene = new THREE.Scene();
+  // ライト
+  {
+    const color = 0xFFFFFF;
+    const intensity = 3;
+    const light = new THREE.DirectionalLight(color, intensity);
+    light.position.set(-1, 2, 4);
+    scene.add(light);
+  }
+
+  // ジオメトリ
+  const boxWidth = 1;
+  const boxHeight = 1;
+  const boxDepth = 1;
+  const geometry = new THREE.BoxGeometry( boxWidth, boxHeight, boxDepth );
+
+  // マテリアル
+  // const material = new THREE.MeshBasicMaterial( { color: 0x44aa88 } ); // greenish blue
+  const material = new THREE.MeshPhongMaterial( { color: 0x44aa88 } ); // greenish blue
+
+  // メッシュ
+  const cube = new THREE.Mesh( geometry, material );
+  scene.add( cube );
+
+
+  // アニメーション
+  function render(time) {
+    time *= 0.001;  // convert time to seconds
+
+    cube.rotation.x = time;
+    cube.rotation.y = time;
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+}
+
+main();
+```
+
+## 立方体を3つ表示する
+
+```javascript
+import * as THREE from 'three';
+
+function main() {
+  // キャンバス
+  const canvas = document.getElementById( 'c' );
+  // レンダラ
+  const renderer = new THREE.WebGLRenderer( { antialias: true, canvas } );
+
+  // カメラ
+  const fov = 75;
+  const aspect = 2; // the canvas default(300px * 150px)
+  const near = 0.1;
+  const far = 5;
+  const camera = new THREE.PerspectiveCamera( fov, aspect, near, far );
+  camera.position.z = 2;
+
+  // シーン
+  const scene = new THREE.Scene();
+  // ライト
+  {
+    const color = 0xFFFFFF;
+    const intensity = 3;
+    const light = new THREE.DirectionalLight(color, intensity);
+    light.position.set(-1, 2, 4);
+    scene.add(light);
+  }
+
+  // ジオメトリ
+  const boxWidth = 1;
+  const boxHeight = 1;
+  const boxDepth = 1;
+  const geometry = new THREE.BoxGeometry( boxWidth, boxHeight, boxDepth );
+
+  // マテリアルを設定して、メッシュを返す
+  function makeInstance(geometry, color, x){
+    const material = new THREE.MeshPhongMaterial({color});
+    // メッシュ
+    const cube = new THREE.Mesh(geometry, material);
+    scene.add(cube);
+    cube.position.x = x;
+    return cube;
+  }
+
+  // 3つの異なる色とx座標を使用して呼び出し、配列にメッシュインスタンスを格納する
+  const cubes = [
+    makeInstance(geometry, 0x44aa88, 0),
+    makeInstance(geometry, 0x8844aa, -2),
+    makeInstance(geometry, 0xaa8844, 2),
+  ];
+
+  // アニメーション
+  function render(time) {
+    time *= 0.001;  // convert time to seconds
+
+    cubes.forEach((cube, ndx) => {
+      const speed = 1 + ndx * .1;
+      const rot = time * speed;
+      cube.rotation.x = rot;
+      cube.rotation.y = rot;
+    });
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+}
+
+main();
+```
 
 ## 参考
 
