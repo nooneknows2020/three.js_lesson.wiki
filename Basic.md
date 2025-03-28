@@ -1,4 +1,6 @@
-## three.jsの基本構造
+## three.jsの基本
+
+### three.jsの基本構造
 
 - Renderer: 描画エンジン（WebGLのラッパー）
 - Scene: 3Dオブジェクトのコンテナ
@@ -7,7 +9,7 @@
 - Light: 照明
 - Texture: 3Dオブジェクトの表面に適用される画像や色
 
-## 最初のシーン
+### 最初のシーン
 
 立方体を表示する。
 
@@ -80,7 +82,7 @@ function main() {
 main();
 ```
 
-## アニメーション
+### アニメーション
 
 立方体を回転させる。
 
@@ -133,7 +135,7 @@ function main() {
 main();
 ```
 
-## ライトを追加する
+### ライトを追加する
 
 DirectionalLightライトを追加する。
 
@@ -198,7 +200,7 @@ function main() {
 main();
 ```
 
-## 立方体を3つ表示する
+### 立方体を3つ表示する
 
 ```javascript
 import * as THREE from 'three';
@@ -269,6 +271,201 @@ function main() {
 
 main();
 ```
+
+## レスポンシブデザイン
+
+### canvas要素のサイズ設定
+
+```html
+<style>
+html, body {
+  margin:0;
+  height: 100%
+}
+#c{
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+</style>
+```
+
+### レンダリングループの修正
+
+ウィンドウサイズが変更されるたびに、canvasのサイズとカメラのアスペクト比を自動的に調整する。
+
+```javascript
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+function main() {
+  // キャンバス
+  const canvas = document.getElementById( 'c' );
+  // レンダラ
+  const renderer = new THREE.WebGLRenderer( { antialias: true, canvas } );
+
+  // カメラ
+  const fov = 75;
+  const aspect = 2; // the canvas default(300px * 150px)
+  const near = 0.1;
+  const far = 5;
+  const camera = new THREE.PerspectiveCamera( fov, aspect, near, far );
+  camera.position.z = 2;
+  // オービットコントロール
+  const controls = new OrbitControls( camera, renderer.domElement );
+
+  // シーン
+  const scene = new THREE.Scene();
+  // ライト
+  {
+    const color = 0xFFFFFF;
+    const intensity = 3;
+    const light = new THREE.DirectionalLight(color, intensity);
+    light.position.set(-1, 2, 4);
+    scene.add(light);
+  }
+
+  // ジオメトリ
+  const boxWidth = 1;
+  const boxHeight = 1;
+  const boxDepth = 1;
+  const geometry = new THREE.BoxGeometry( boxWidth, boxHeight, boxDepth );
+
+  // マテリアル
+  function makeInstance(geometry, color, x){
+    const material = new THREE.MeshPhongMaterial({color});
+    // メッシュ
+    const cube = new THREE.Mesh(geometry, material);
+    scene.add(cube);
+    cube.position.x = x;
+    return cube;
+  }
+
+  // 3つの異なる色とx座標を使用して呼び出し、配列にメッシュインスタンスを格納する
+  const cubes = [
+    makeInstance(geometry, 0x44aa88, 0),
+    makeInstance(geometry, 0x8844aa, -2),
+    makeInstance(geometry, 0xaa8844, 2),
+  ];
+
+  // アニメーション
+  function render(time) {
+    time *= 0.001;  // convert time to seconds
+
+    // キャンバスのサイズとカメラのアスペクト比を自動的に調整する
+    const canvas = renderer.domElement;
+    camera.aspect = canvas.clientWidth / canvas.clientHeight;
+    camera.updateProjectionMatrix();
+
+    cubes.forEach((cube, ndx) => {
+      const speed = 1 + ndx * .1;
+      const rot = time * speed;
+      cube.rotation.x = rot;
+      cube.rotation.y = rot;
+    });
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+}
+
+main();
+```
+
+### ブロックノイズの解消
+
+```javascript
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+function main() {
+  // キャンバス
+  const canvas = document.getElementById( 'c' );
+  // レンダラ
+  const renderer = new THREE.WebGLRenderer( { antialias: true, canvas } );
+
+  // カメラ
+  const fov = 75;
+  const aspect = 2; // the canvas default(300px * 150px)
+  const near = 0.1;
+  const far = 5;
+  const camera = new THREE.PerspectiveCamera( fov, aspect, near, far );
+  camera.position.z = 2;
+  // オービットコントロール
+  const controls = new OrbitControls( camera, renderer.domElement );
+
+  // シーン
+  const scene = new THREE.Scene();
+  // ライト
+  {
+    const color = 0xFFFFFF;
+    const intensity = 3;
+    const light = new THREE.DirectionalLight(color, intensity);
+    light.position.set(-1, 2, 4);
+    scene.add(light);
+  }
+
+  // ジオメトリ
+  const boxWidth = 1;
+  const boxHeight = 1;
+  const boxDepth = 1;
+  const geometry = new THREE.BoxGeometry( boxWidth, boxHeight, boxDepth );
+
+  // マテリアル
+  function makeInstance(geometry, color, x){
+    const material = new THREE.MeshPhongMaterial({color});
+    // メッシュ
+    const cube = new THREE.Mesh(geometry, material);
+    scene.add(cube);
+    cube.position.x = x;
+    return cube;
+  }
+
+  // 3つの異なる色とx座標を使用して呼び出し、配列にメッシュインスタンスを格納する
+  const cubes = [
+    makeInstance(geometry, 0x44aa88, 0),
+    makeInstance(geometry, 0x8844aa, -2),
+    makeInstance(geometry, 0xaa8844, 2),
+  ];
+
+  // キャンバスのサイズを実際に変更する必要があるかどうかを確認する
+  function resizeRendererToDisplaySize(renderer){
+    const canvas = renderer.domElement;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const needResize = canvas.width !== width || canvas.height !== height;
+    if(needResize){
+      renderer.setSize(width, height, false);
+    }
+    return needResize;
+  }
+
+  // アニメーション
+  function render(time) {
+    time *= 0.001;  // convert time to seconds
+
+    // アスペクトはキャンバスの表示サイズが変更された場合にのみ変更する
+    if(resizeRendererToDisplaySize(renderer)){
+      const canvas = renderer.domElement;
+      camera.aspect = canvas.clientWidth / canvas.clientHeight;
+      camera.updateProjectionMatrix();
+    }
+
+    cubes.forEach((cube, ndx) => {
+      const speed = 1 + ndx * .1;
+      const rot = time * speed;
+      cube.rotation.x = rot;
+      cube.rotation.y = rot;
+    });
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+}
+
+main();
+```
+
 
 ## 参考
 
